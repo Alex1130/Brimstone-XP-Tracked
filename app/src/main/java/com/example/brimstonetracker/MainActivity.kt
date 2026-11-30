@@ -166,12 +166,12 @@ var heroes by remember { mutableStateOf(PosseStorage.loadHeroes(context)) }
 var selectedTabIndex by remember { mutableIntStateOf(0) }
 var showAddDialog by remember { mutableStateOf(false) }
 var showDeleteConfirmDialog by remember { mutableStateOf(false) }
-var pendingImportHeroes by remember { mutableStateOf<List?>(null) }
+var pendingImportHeroes by remember { mutableStateOf<List<Hero>?>(null) }
 var newHeroNameInput by remember { mutableStateOf("") }
 var newHeroOccupationInput by remember { mutableStateOf("") }
 val snackbarHostState = remember { SnackbarHostState() }
 val coroutineScope = rememberCoroutineScope()
-fun updateHeroes(newList: List) {
+fun updateHeroes(newList: List<Hero>) {
 heroes = newList
 PosseStorage.saveHeroes(context, newList)
 }
@@ -457,7 +457,7 @@ var goldEditBuffer by remember(hero.id) { mutableStateOf("") }
 val isMaxLevel = hero.level >= 8
 val xpNeeded = levelUpCosts[hero.level] ?: 0
 val canLevelUp = !isMaxLevel && hero.xp >= xpNeeded
-fun appendLog(currentLogs: List, message: String, isPositive: Boolean): List {
+fun appendLog(currentLogs: List<LogEntry>, message: String, isPositive: Boolean): List<LogEntry> {
 val time = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
 return (listOf(LogEntry(time, message, isPositive)) + currentLogs).take(15)
 }
@@ -476,7 +476,7 @@ fun commitGoldEdit() {
 val parsed = goldEditBuffer.toIntOrNull()
 if (parsed != null && parsed != hero.gold) {
 val diff = parsed - hero.gold
-val label = if (diff > 0) "+$$diff Gold" else "-$${-diff} Gold"
+val label = if (diff > 0) "+$$diff Gold" else "-\$${-diff} Gold"
 val logs = appendLog(hero.logs, "$label (Total: $$parsed)", diff > 0)
 onUpdateHero(hero.copy(gold = parsed, logs = logs))
 }
@@ -659,7 +659,7 @@ isEditingGold = true
 contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
 ) {
 Text(
-text = "Gold: $${hero.gold}",
+text = "Gold: \$${hero.gold}",
 fontSize = 19.sp,
 fontWeight = FontWeight.Bold,
 color = MaterialTheme.colorScheme.onSurface
@@ -681,7 +681,7 @@ val delta = if (isSubtractGold) -amount else amount
 val newGold = (hero.gold + delta).coerceAtLeast(0)
 val actualChange = newGold - hero.gold
 if (actualChange != 0) {
-val label = if (actualChange > 0) "+$$actualChange Gold" else "-$${-actualChange} Gold"
+val label = if (actualChange > 0) "+$$actualChange Gold" else "-\$${-actualChange} Gold"
 val logs = appendLog(hero.logs, "$label (Total: $$newGold)", actualChange > 0)
 onUpdateHero(hero.copy(gold = newGold, logs = logs))
 }
@@ -846,7 +846,7 @@ fontSize = 13.sp
 }
 @Composable
 fun DenominationRow(
-values: List,
+values: List<Int>,
 isSubtract: Boolean,
 prefix: String,
 onSelect: (Int) -> Unit
